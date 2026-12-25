@@ -3,16 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as XLSX from 'xlsx';
 import { parseMenu } from '../src/parse-menu.mjs';
-
-const MENU_HEADER = ['메뉴명', '가격', '설명', '품절', '카테고리'];
-
-function createWorkbook(sheets) {
-  const workbook = XLSX.utils.book_new();
-  for (const [name, rows] of Object.entries(sheets)) {
-    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), name);
-  }
-  return workbook;
-}
+import { MENU_HEADER, createWorkbook } from '../test-support/workbook.mjs';
 
 function createSettingsWorkbook(settings) {
   return createWorkbook({
@@ -258,6 +249,14 @@ test('T19 자동전환초가 음수이거나 숫자가 아니면 0을 사용한�
 
   assert.equal(autoRotateSecondsFor(-1), 0);
   assert.equal(autoRotateSecondsFor('빠르게'), 0);
+});
+
+test('T49 자동전환초가 텍스트로 저장된 숫자이면 0을 사용한다', () => {
+  const workbook = createSettingsWorkbook({ 자동전환초: '5' });
+
+  const menu = parseMenu(workbook);
+
+  assert.equal(menu.settings.autoRotateSeconds, 0);
 });
 
 test('T48 카테고리가 비어 있으면 빈 문자열로 변환한다', () => {

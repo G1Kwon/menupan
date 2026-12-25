@@ -31,7 +31,7 @@ function parseSettings(sheet, onWarning) {
     tagline: values['영문태그'] || '',
     theme: parseChoice(values, '테마', THEMES, DEFAULT_THEME, onWarning),
     device: parseChoice(values, '디바이스', DEVICES, DEFAULT_DEVICE, onWarning),
-    autoRotateSeconds: values['자동전환초'] > 0 ? values['자동전환초'] : 0,
+    autoRotateSeconds: parseAutoRotateSeconds(values['자동전환초']),
   };
 }
 
@@ -46,6 +46,10 @@ function parseChoice(values, key, choices, defaultChoice, onWarning) {
 
   onWarning(`${SETTINGS_SHEET} 시트: 알 수 없는 ${key}입니다: ${choice}`);
   return defaultChoice;
+}
+
+function parseAutoRotateSeconds(value) {
+  return typeof value === 'number' && value > 0 ? value : 0;
 }
 
 function parseItems(sheet, sheetName, onWarning) {
