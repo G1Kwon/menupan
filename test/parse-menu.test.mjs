@@ -13,6 +13,13 @@ function createWorkbook(sheets) {
   return workbook;
 }
 
+function assertOnlyAmericano(items) {
+  assert.deepEqual(
+    items.map(({ name, price, description, category }) => ({ name, price, description, category })),
+    [{ name: '아메리카노', price: 4500, description: '깔끔한 산미', category: '에스프레소' }],
+  );
+}
+
 test('T01 시트 1개를 같은 이름의 페이지 1개로 변환한다', () => {
   const workbook = createWorkbook({
     커피: [
@@ -58,4 +65,117 @@ test('T04 헤더만 있는 시트를 항목이 없는 페이지로 변환한다'
   const menu = parseMenu(workbook);
 
   assert.deepEqual(menu.pages[0].items, []);
+});
+
+test('T05 한 행을 이름, 가격, 설명, 카테고리를 가진 항목으로 변환한다', () => {
+  const workbook = createWorkbook({
+    커피: [
+      MENU_HEADER,
+      ['아메리카노', 4500, '깔끔한 산미', '', '에스프레소'],
+    ],
+  });
+
+  const menu = parseMenu(workbook);
+
+  assertOnlyAmericano(menu.pages[0].items);
+});
+
+test('T06 열 순서가 바뀌어도 헤더 이름으로 값을 찾는다', () => {
+  const workbook = createWorkbook({
+    커피: [
+      ['가격', '카테고리', '메뉴명', '설명'],
+      [4500, '에스프레소', '아메리카노', '깔끔한 산미'],
+    ],
+  });
+
+  const menu = parseMenu(workbook);
+
+  assertOnlyAmericano(menu.pages[0].items);
+});
+
+test('T07 품절이 Y이면 soldOut이 true다', () => {
+  const workbook = createWorkbook({
+    커피: [
+      MENU_HEADER,
+      ['아메리카노', 4500, '깔끔한 산미', 'Y', '에스프레소'],
+    ],
+  });
+
+  const menu = parseMenu(workbook);
+
+  assert.deepEqual(menu.pages[0].items.map((item) => item.soldOut), [true]);
+});
+
+test('T08 품절이 빈 문자열 셀이면 soldOut이 false다', () => {
+  const workbook = createWorkbook({
+    커피: [
+      MENU_HEADER,
+      ['아메리카노', 4500, '깔끔한 산미', '', '에스프레소'],
+    ],
+  });
+  assert.equal(workbook.Sheets['커피'].D2.v, '');
+
+  const menu = parseMenu(workbook);
+
+  assert.deepEqual(menu.pages[0].items.map((item) => item.soldOut), [false]);
+});
+
+test('T09 품절 셀이 아예 없어도 soldOut이 false다', () => {
+  const workbook = createWorkbook({
+    커피: [
+      MENU_HEADER,
+      ['아메리카노', 4500, '깔끔한 산미', null, '에스프레소'],
+    ],
+  });
+  assert.equal(workbook.Sheets['커피'].D2, undefined);
+
+  const menu = parseMenu(workbook);
+
+  assert.deepEqual(menu.pages[0].items.map((item) => item.soldOut), [false]);
+});
+
+test('T10 설명이 비어 있으면 빈 문자열로 변환한다', () => {
+  const workbook = createWorkbook({
+    커피: [
+      MENU_HEADER,
+      ['아메리카노', 4500, null, '', '에스프레소'],
+    ],
+  });
+  assert.equal(workbook.Sheets['커피'].C2, undefined);
+
+  const menu = parseMenu(workbook);
+
+  assert.deepEqual(menu.pages[0].items.map((item) => item.description), ['']);
+});
+
+test('T11 메뉴명이 빈 행을 건너뛴다', () => {
+  const workbook = createWorkbook({
+    커피: [
+      MENU_HEADER,
+      ['아메리카노', 4500, '깔끔한 산미', '', '에스프레소'],
+      ['', 5000, '이름 없는 메뉴', '', '에스프레소'],
+      ['카푸치노', 5000, '풍성한 우유 거품', '', '에스프레소'],
+    ],
+  });
+
+  const menu = parseMenu(workbook);
+
+  assert.deepEqual(menu.pages[0].items.map((item) => item.name), ['아메리카노', '카푸치노']);
+});
+
+test('T12 가격이 숫자가 아니면 null로 변환하고 시트와 행을 경고로 알린다', () => {
+  const workbook = createWorkbook({
+    커피: [
+      MENU_HEADER,
+      ['아메리카노', '시가', '깔끔한 산미', '', '에스프레소'],
+    ],
+  });
+  const warnings = [];
+
+  const menu = parseMenu(workbook, { onWarning: (message) => warnings.push(message) });
+
+  assert.deepEqual(menu.pages[0].items.map((item) => item.price), [null]);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /커피/);
+  assert.match(warnings[0], /2/);
 });
