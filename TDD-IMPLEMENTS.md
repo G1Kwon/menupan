@@ -106,36 +106,36 @@
 - [x] **T24** `data/menu.xlsx`를 HTTP로 내려받을 수 없다
   - `GET /data/menu.xlsx` → 404
 
-## [ ] MS5. 메뉴판 화면
+## [x] MS5. 메뉴판 화면
 
 ### 표시 규칙
 
 대상 `public/view-model.mjs`, 테스트 `test/view-model.test.mjs`.
 
-- [ ] **T25** 가격 `4500`을 `4,500원`으로 표시한다
-- [ ] **T26** 가격이 `null`이면 빈 문자열로 표시한다
-- [ ] **T27** 디바이스가 지정되어 있으면 화면 비율과 관계없이 그대로 사용한다
+- [x] **T25** 가격 `4500`을 `4,500원`으로 표시한다
+- [x] **T26** 가격이 `null`이면 빈 문자열로 표시한다
+- [x] **T27** 디바이스가 지정되어 있으면 화면 비율과 관계없이 그대로 사용한다
   - `mobile`, 화면 1920×1080 → `mobile`
-- [ ] **T28** `auto`이면 가로 화면에서 `tablet-land`를 고른다
+- [x] **T28** `auto`이면 가로 화면에서 `tablet-land`를 고른다
   - 화면 1920×1080 → `tablet-land`
-- [ ] **T29** `auto`이면 세로 화면에서 비율이 가장 가까운 디바이스를 고른다
+- [x] **T29** `auto`이면 세로 화면에서 비율이 가장 가까운 디바이스를 고른다
   - 1080×1920 → `signage`, 768×1024 → `tablet-port`, 390×844 → `mobile`
-- [ ] **T30** 캔버스가 화면 안에 모두 들어오는 배율을 계산한다
+- [x] **T30** 캔버스가 화면 안에 모두 들어오는 배율을 계산한다
   - 캔버스 1440×1920, 화면 960×960 → `0.5`
-- [ ] **T31** 테마와 디바이스로 배경과 테두리 PNG 경로를 만든다
+- [x] **T31** 테마와 디바이스로 배경과 테두리 PNG 경로를 만든다
   - `cream`, `signage` → `assets/cream/bg-signage.png`, `assets/cream/frame-signage.png`
 
 ### 테마 에셋
 
 테스트 `test/theme-assets.test.mjs`.
 
-- [ ] **T32** 지원 테마 8종 모두 디바이스 4종의 배경과 테두리 PNG가 `public/assets/`에 있다
-- [ ] **T33** 지원 테마 8종 모두 `text`, `sub`, `accent` 색상을 정의한 CSS가 있다
+- [x] **T32** 지원 테마 8종 모두 디바이스 4종의 배경과 테두리 PNG가 `public/assets/`에 있다
+- [x] **T33** 지원 테마 8종 모두 `text`, `sub`, `accent` 색상을 정의한 CSS가 있다
   - 값은 TRD 6장의 색상표와 같다
 
 ### 조립과 확인
 
-- [ ] **W01** 메뉴판 화면 연결: `index.html`, `client.js`, `board-grid.css`로 `/api/menu`를 조회해 시안대로 렌더링하고 페이지 탭을 둔다. `npm start`가 `data/menu.xlsx`와 3000번 포트로 서버를 연다
+- [x] **W01** 메뉴판 화면 연결: `index.html`, `client.js`, `board-grid.css`로 `/api/menu`를 조회해 시안대로 렌더링하고 페이지 탭을 둔다. `npm start`가 `data/menu.xlsx`와 3000번 포트로 서버를 연다
 - [ ] **M01** 현재 `data/menu.xlsx`의 페이지, 가격, 품절 표시가 맞다 (AC-1~3)
 - [ ] **M02** 테마 8종 × 디바이스 4종이 시안의 레이아웃과 일치하고 글자가 잘 읽힌다
 - [ ] **M03** 메뉴명 `<b>x</b>`가 글자 그대로 보인다 (AC-9)

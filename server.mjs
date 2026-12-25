@@ -35,3 +35,11 @@ function createApp(menu) {
   });
   return app;
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await startServer({
+    dataPath: fileURLToPath(new URL('./data/menu.xlsx', import.meta.url)),
+    port: 3000,
+  });
+  console.log('메뉴판: http://localhost:3000');
+}
