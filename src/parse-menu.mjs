@@ -1,7 +1,19 @@
 import * as XLSX from 'xlsx';
 
+const SETTINGS_SHEET = '_설정';
+
+const THEMES = [
+  'light-olive', 'deep-green', 'cream', 'beige',
+  'cafe-dark', 'bistro-light', 'forest-dark', 'forest-light',
+];
+const DEFAULT_THEME = 'deep-green';
+
+const DEVICES = ['signage', 'tablet-land', 'tablet-port', 'mobile', 'auto'];
+const DEFAULT_DEVICE = 'auto';
+
 export function parseMenu(workbook, { onWarning = () => {} } = {}) {
   return {
+    settings: parseSettings(workbook.Sheets[SETTINGS_SHEET], onWarning),
     pages: workbook.SheetNames
       .filter(isMenuSheet)
       .map((name) => ({ name, items: parseItems(workbook.Sheets[name], name, onWarning) })),
@@ -10,6 +22,30 @@ export function parseMenu(workbook, { onWarning = () => {} } = {}) {
 
 function isMenuSheet(name) {
   return !name.startsWith('_');
+}
+
+function parseSettings(sheet, onWarning) {
+  const values = readSettingValues(sheet);
+  return {
+    storeName: values['매장명'] || '',
+    tagline: values['영문태그'] || '',
+    theme: parseChoice(values, '테마', THEMES, DEFAULT_THEME, onWarning),
+    device: parseChoice(values, '디바이스', DEVICES, DEFAULT_DEVICE, onWarning),
+    autoRotateSeconds: values['자동전환초'] > 0 ? values['자동전환초'] : 0,
+  };
+}
+
+function readSettingValues(sheet) {
+  const rows = XLSX.utils.sheet_to_json(sheet);
+  return Object.fromEntries(rows.map((row) => [row['항목'], row['값']]));
+}
+
+function parseChoice(values, key, choices, defaultChoice, onWarning) {
+  const choice = values[key] || defaultChoice;
+  if (choices.includes(choice)) return choice;
+
+  onWarning(`${SETTINGS_SHEET} 시트: 알 수 없는 ${key}입니다: ${choice}`);
+  return defaultChoice;
 }
 
 function parseItems(sheet, sheetName, onWarning) {
@@ -24,7 +60,7 @@ function parseItem(row, sheetName, onWarning) {
     price: parsePrice(row, sheetName, onWarning),
     description: row['설명'] ?? '',
     soldOut: row['품절'] === 'Y',
-    category: row['카테고리'],
+    category: row['카테고리'] ?? '',
   };
 }
 
