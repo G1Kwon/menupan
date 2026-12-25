@@ -89,13 +89,15 @@ Excel 파일(`data/menu.xlsx`) 하나로 구동하는 카페 메뉴판. 시트 1
 - `plan.md`: 구현 계획
 - `TDD-IMPLEMENTS.md`: `plan.md`를 순서대로 실행할 항목으로 정리한 목록. 진행 상태는 여기에만 기록한다
 
-개발은 `/tdd-red` → `/tdd-green` → `/tdd-refactor` 순서로 항목 하나씩 진행한다. 각 명령은 자기 단계만 수행하고 멈춘다. "go"를 받으면 `TDD-IMPLEMENTS.md`의 다음 항목 하나에 대해 `.claude/commands/`의 세 단계를 이어서 수행한다.
+개발은 `TDD-IMPLEMENTS.md`의 마일스톤 하나씩 `/tdd-red` → `/tdd-green` → `/tdd-refactor` 순서로 진행한다. 각 명령은 자기 단계만 수행하고 멈춘다. "go"를 받으면 진행 중이거나 다음인 마일스톤 하나에 대해 `.claude/commands/`의 남은 단계를 이어서 수행한다.
 
-현재 문서, 데이터, 디자인 시안만 있고 애플리케이션 코드와 `package.json`은 아직 없다.
+이 프로젝트에서는 위의 "한 번에 하나의 테스트" 원칙보다 마일스톤 단위가 우선한다. Red에서 마일스톤의 테스트를 모두 작성하고, Green에서는 그 테스트를 하나씩 통과시킨다.
+
+구현 중이다. 어디까지 되었는지는 `TDD-IMPLEMENTS.md`의 표시로 확인한다. `server.mjs`를 만들기 전에는 `npm start`가 동작하지 않는다.
 
 # 명령어
 
-`package.json`을 만들 때 아래 명령이 동작하도록 구성한다. 테스트 러너는 Node 내장 `node:test`다.
+테스트 러너는 Node 내장 `node:test`다.
 
 ```bash
 npm install
@@ -105,7 +107,7 @@ node --test test/parse-menu.test.mjs               # 파일 하나
 node --test --test-name-pattern="품절" test/parse-menu.test.mjs   # 테스트 하나
 ```
 
-`xlsx`는 `npm install xlsx`로 설치하지 않는다. 레지스트리 버전이 오래되었으므로 `package.json`에 SheetJS CDN 주소(TRD 1장)를 지정한다.
+`xlsx`는 `npm install xlsx`로 설치하지 않는다. 레지스트리 버전이 오래되어 `package.json`에 SheetJS CDN 주소(TRD 1장)를 지정해 두었다.
 
 # 아키텍처
 
