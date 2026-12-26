@@ -41,10 +41,14 @@ package.json
 server.mjs               # Express, 파일 감시, SSE. 부작용은 여기에 둔다
 src/parse-menu.mjs       # 워크북 → 메뉴 데이터. 순수 함수
 src/event-clients.mjs    # SSE 연결 목록과 갱신 알림
+src/admin-router.mjs     # 관리자 로그인, 설정 조회와 저장
+src/edit-settings.mjs    # 설정 검증, xlsx의 _설정 값 셀 교체. 순수 함수
 data/menu.xlsx
 public/
   index.html
   client.js              # 조회, SSE 수신, DOM 갱신, 자동 전환
+  admin.html, admin.css, admin.js   # 관리자 화면
+  admin-options.mjs      # 테마·디바이스 선택지, 미리보기 크기
   view-model.mjs         # 가격 포맷, 디바이스 선택, 다음 페이지 계산. 순수 함수
   assets/<테마>/{bg,frame}-<디바이스>.png
   templates/
@@ -113,6 +117,19 @@ test/
 | `GET /` 및 정적 파일 | `public/`만 제공한다. `data/`는 노출하지 않는다 |
 | `GET /api/menu` | 4장의 JSON. 정상 데이터를 한 번도 읽지 못했으면 503 |
 | `GET /api/events` | `text/event-stream`. 갱신 시 `event: menu-updated` |
+| `GET /admin` | 관리자 HTML |
+| `POST /api/admin/login` | 204와 `HttpOnly`, `SameSite=Strict` 세션 쿠키. 틀리면 401 |
+| `POST /api/admin/logout` | 204. 세션을 지운다 |
+| `GET /api/admin/settings` | 현재 설정 JSON |
+| `PUT /api/admin/settings` | 204. 값이 잘못되면 400, 저장하지 못하면 500과 `{ error }` |
+
+로그인이 필요한 경로는 세션이 없으면 401이다. 세션은 메모리에 두므로 서버를 다시 시작하면 다시 로그인한다.
+
+### 설정 저장
+
+- SheetJS로 파일을 다시 쓰면 서식이 사라지므로, xlsx 안의 `_설정` 시트 XML에서 값 셀만 바꾼다. 없는 항목은 행을 추가한다.
+- 바꾼 결과를 다시 파싱해 설정이 같을 때만 저장한다. 임시 파일을 완성한 뒤 교체한다.
+- 화면 갱신은 따로 알리지 않고 파일 감시를 거친다. Excel에서 저장한 것과 경로가 같다.
 
 기본 포트는 3000이다. SSE 경로 이름은 설계 결정이다.
 
@@ -130,7 +147,7 @@ test/
 
 ## 6. 화면
 
-원본은 `design/project/메뉴판 템플릿 시스템.dc.html`이다. 시각적 결과를 재현하되 프로토타입의 내부 구조(`support.js`, `sc-if`, `sc-for`)는 옮기지 않는다. 시안의 테마·디바이스 선택 패널은 미리보기 도구이므로 구현하지 않는다.
+원본은 `design/project/메뉴판 템플릿 시스템.dc.html`이다. 시각적 결과를 재현하되 프로토타입의 내부 구조(`support.js`, `sc-if`, `sc-for`)는 옮기지 않는다. 시안의 테마·디바이스 선택 패널은 관리자 화면(`/admin`)에만 둔다. 미리보기는 `/`를 `iframe`으로 열고 저장 전 설정을 `postMessage`로 보낸다.
 
 ### 레이아웃
 

@@ -6,6 +6,7 @@ import {
 const byId = (id) => document.getElementById(id);
 
 let menu = null;
+let previewSettings = null;
 let currentPage;
 let rotationTimer;
 let latestRequest = 0;
@@ -18,6 +19,19 @@ events.addEventListener('menu-updated', refresh);
 // 화면 크기나 글꼴이 바뀌면 메뉴가 차지하는 크기도 달라진다.
 new ResizeObserver(updateLayout).observe(byId('stage'));
 document.fonts.addEventListener('loadingdone', updateLayout);
+
+// 관리자 화면의 미리보기는 저장하기 전의 설정을 보내 준다.
+window.addEventListener('message', (event) => {
+  if (event.origin !== location.origin || !event.data?.previewSettings) return;
+  previewSettings = event.data.previewSettings;
+  if (!menu) return;
+  render();
+  restartRotation();
+});
+
+function currentSettings() {
+  return previewSettings ?? menu.settings;
+}
 
 function updateLayout() {
   if (menu) renderLayout();
@@ -42,7 +56,7 @@ async function refresh() {
 
 function restartRotation() {
   clearInterval(rotationTimer);
-  const interval = rotationInterval(menu.settings.autoRotateSeconds);
+  const interval = rotationInterval(currentSettings().autoRotateSeconds);
   if (interval === null || menu.pages.length === 0) return;
   rotationTimer = setInterval(() => showPage(nextPage(menu.pages, currentPage.name)), interval);
 }
@@ -62,7 +76,7 @@ function render() {
 }
 
 function renderSettings() {
-  const { storeName, tagline, theme } = menu.settings;
+  const { storeName, tagline, theme } = currentSettings();
   document.title = storeName || '메뉴판';
   byId('theme').href = `templates/${theme}.css`;
   byId('tagline').textContent = tagline;
@@ -120,7 +134,7 @@ function createElement(tag, className, text = '') {
 }
 
 function renderLayout() {
-  const { theme, device: configuredDevice } = menu.settings;
+  const { theme, device: configuredDevice } = currentSettings();
   const stage = byId('stage');
   const screen = { width: stage.clientWidth, height: stage.clientHeight };
   const device = selectDevice(configuredDevice, screen);

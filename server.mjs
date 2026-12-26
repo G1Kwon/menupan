@@ -1,10 +1,11 @@
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { watch } from 'chokidar';
 import express from 'express';
 import * as XLSX from 'xlsx';
+import { createAdminRouter } from './src/admin-router.mjs';
 import { createEventClients } from './src/event-clients.mjs';
 import { parseMenu } from './src/parse-menu.mjs';
 
@@ -24,7 +25,7 @@ export async function startServer({ dataPath, port }) {
   // 감시를 시작한 뒤에 읽어야 그 사이의 저장을 놓치지 않는다.
   menu = await loadMenu(dataPath);
 
-  const server = createApp(() => menu, clients).listen(port);
+  const server = createApp({ dataPath, getMenu: () => menu, clients }).listen(port);
   server.on('close', stopWatching);
   await once(server, 'listening');
   return server;
@@ -58,7 +59,7 @@ async function loadMenu(dataPath) {
   }
 }
 
-function createApp(getMenu, clients) {
+function createApp({ dataPath, getMenu, clients }) {
   const app = express();
   app.use(express.static(PUBLIC_DIR));
   app.get('/api/menu', (req, res) => {
@@ -70,6 +71,8 @@ function createApp(getMenu, clients) {
     res.json(menu);
   });
   app.get('/api/events', (req, res) => clients.connect(res));
+  app.get('/admin', (req, res) => res.sendFile(join(PUBLIC_DIR, 'admin.html')));
+  app.use('/api/admin', createAdminRouter({ dataPath, getMenu }));
   return app;
 }
 
@@ -79,4 +82,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     port: 3000,
   });
   console.log('메뉴판: http://localhost:3000');
+  console.log('관리자: http://localhost:3000/admin');
 }

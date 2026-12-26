@@ -1,14 +1,14 @@
 import * as XLSX from 'xlsx';
 
-const SETTINGS_SHEET = '_설정';
+export const SETTINGS_SHEET = '_설정';
 
-const THEMES = [
+export const THEMES = [
   'light-olive', 'deep-green', 'cream', 'beige',
   'cafe-dark', 'bistro-light', 'forest-dark', 'forest-light',
 ];
 const DEFAULT_THEME = 'deep-green';
 
-const DEVICES = ['signage', 'tablet-land', 'tablet-port', 'mobile', 'auto'];
+export const DEVICES = ['signage', 'tablet-land', 'tablet-port', 'mobile', 'auto'];
 const DEFAULT_DEVICE = 'auto';
 
 export function parseMenu(workbook, { onWarning = () => {} } = {}) {

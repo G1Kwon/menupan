@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { describe, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createEventClients } from '../src/event-clients.mjs';
+import { connectEvents, waitUntil } from '../test-support/events.mjs';
 import {
   createMenuFile,
   startServerProcess,
@@ -12,32 +13,7 @@ import {
   writeMenuFile,
 } from '../test-support/server.mjs';
 
-const UPDATE_TIMEOUT_MS = 3000;
 const QUIET_PERIOD_MS = 1000;
-
-async function connectEvents(t, url) {
-  const controller = new AbortController();
-  t.after(() => controller.abort());
-  const response = await fetch(`${url}/api/events`, { signal: controller.signal });
-  const events = { response, updates: 0 };
-  readUpdates(events).catch(() => {});
-  return events;
-}
-
-async function readUpdates(events) {
-  const decoder = new TextDecoder();
-  let text = '';
-  for await (const chunk of events.response.body) {
-    text += decoder.decode(chunk, { stream: true });
-    events.updates = text.split('event: menu-updated\n').length - 1;
-  }
-}
-
-async function waitUntil(condition) {
-  const deadline = Date.now() + UPDATE_TIMEOUT_MS;
-  while (!condition() && Date.now() < deadline) await sleep(20);
-  return condition();
-}
 
 async function fetchPrice(url) {
   const response = await fetch(`${url}/api/menu`);

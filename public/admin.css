@@ -1,0 +1,280 @@
+/* 색상과 치수는 시안(design/project/메뉴판 템플릿 시스템.dc.html)의 선택 패널과 미리보기를 따른다. */
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 40px 40px 64px;
+  background: #e3e1da;
+  color: #26221d;
+  font-family: 'Pretendard', sans-serif;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-family: 'Nanum Myeongjo', serif;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button,
+.header-actions a {
+  padding: 9px 15px;
+  border: 1.5px solid #d2d0c8;
+  border-radius: 9px;
+  background: #edece7;
+  color: #5b554b;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button.primary {
+  border-color: #2a2a2a;
+  background: #2a2722;
+  color: #f3efe7;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+input:not([type='radio']) {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid #d2d0c8;
+  border-radius: 9px;
+  background: #fbfaf7;
+  color: #26221d;
+  font-size: 14px;
+}
+
+.message {
+  margin: 0;
+  font-size: 13px;
+  color: #5b554b;
+}
+
+.message.error {
+  color: #a3261a;
+}
+
+.login {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 340px;
+  margin: 12vh auto 0;
+}
+
+.login h1 {
+  font-size: 30px;
+}
+
+.login label,
+.fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5b554b;
+}
+
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.page-header p {
+  max-width: 640px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #6f675b;
+}
+
+.header-actions,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 9px;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #766c5c;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.option {
+  position: relative;
+  padding: 9px 15px;
+  border: 1.5px solid #d2d0c8;
+  border-radius: 9px;
+  background: #edece7;
+  color: #5b554b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.option input {
+  position: absolute;
+  opacity: 0;
+}
+
+.option:has(:focus-visible) {
+  outline: 2px solid #26221d;
+  outline-offset: 2px;
+}
+
+.device-option:has(:checked) {
+  border-color: #2a2a2a;
+  background: #2a2722;
+  color: #f3efe7;
+}
+
+.theme-option {
+  min-width: 128px;
+  padding: 9px 13px;
+}
+
+.theme-option:has(:checked) {
+  border-color: var(--accent);
+  background: #fbfaf7;
+  color: #2a261f;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.theme-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.theme-label::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.theme-korean {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 400;
+  color: #766c5c;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 720px;
+  padding: 36px 24px;
+  border-radius: 14px;
+  background: #d6d4cc;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.preview {
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+}
+
+.preview iframe {
+  display: block;
+  border: 0;
+  transform-origin: top left;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  font-size: 12px;
+  color: #6f675b;
+}
+
+.caption code {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #cfcdc5;
+  color: #4a463d;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 24px 16px 40px;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+
+  .stage {
+    min-height: 0;
+    padding: 20px 12px;
+  }
+}

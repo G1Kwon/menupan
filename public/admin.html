@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>메뉴판 관리자</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="/admin.css">
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <form class="login" id="login" hidden>
+    <h1>메뉴판 관리자</h1>
+    <label>아이디 <input name="username" autocomplete="username" required></label>
+    <label>비밀번호 <input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary" type="submit">로그인</button>
+    <p class="message" id="login-message" role="alert"></p>
+  </form>
+
+  <main id="editor" hidden>
+    <header class="page-header">
+      <div>
+        <h1>카페 메뉴판 관리자</h1>
+        <p>저장하면 Excel의 <code>_설정</code> 시트에 기록되고, 열려 있는 메뉴판에 바로 반영됩니다. Excel에서 파일을 열어 두었다면 먼저 닫아 주세요.</p>
+      </div>
+      <div class="header-actions">
+        <a href="/" target="_blank">메뉴판 열기</a>
+        <button type="button" id="logout">로그아웃</button>
+      </div>
+    </header>
+
+    <form id="settings">
+      <fieldset>
+        <legend>테마</legend>
+        <div class="options" id="themes"></div>
+      </fieldset>
+      <fieldset>
+        <legend>디바이스</legend>
+        <div class="options" id="devices"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Excel 설정</legend>
+        <div class="fields">
+          <label>매장명 <input name="storeName" maxlength="100"></label>
+          <label>영문태그 <input name="tagline" maxlength="100"></label>
+          <label>자동전환초 (0이면 끔) <input name="autoRotateSeconds" type="number" min="0" max="3600" step="1" required></label>
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button class="primary" type="submit" id="save">저장</button>
+        <p class="message" id="save-message" role="status"></p>
+      </div>
+    </form>
+
+    <section class="stage" id="stage" aria-label="미리보기">
+      <div class="preview" id="preview"><iframe id="board" title="메뉴판 미리보기"></iframe></div>
+    </section>
+    <div class="caption">
+      <div><code id="background-path"></code> <code id="frame-path"></code></div>
+      <span id="dimensions"></span>
+    </div>
+  </main>
+</body>
+</html>
