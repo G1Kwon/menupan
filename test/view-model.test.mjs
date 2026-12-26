@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fitScale, formatPrice, selectDevice, themeImagePaths } from '../public/view-model.mjs';
+import {
+  fitScale, formatPrice, keepPage, nextPage, rotationInterval, selectDevice, themeImagePaths,
+} from '../public/view-model.mjs';
+
+const PAGES = [{ name: '커피' }, { name: '디저트' }, { name: '음료' }];
 
 test('T25 가격 4500을 4,500원으로 표시한다', () => {
   assert.equal(formatPrice(4500), '4,500원');
@@ -33,4 +37,30 @@ test('T31 테마와 디바이스로 배경과 테두리 PNG 경로를 만든다'
     background: 'assets/cream/bg-signage.png',
     frame: 'assets/cream/frame-signage.png',
   });
+});
+
+test('T42 갱신 후 보고 있던 페이지를 이름으로 찾아 유지한다', () => {
+  const pages = [{ name: '신메뉴' }, ...PAGES];
+
+  assert.equal(keepPage(pages, '디저트')?.name, '디저트');
+});
+
+test('T43 보고 있던 페이지가 사라지면 첫 페이지를 고른다', () => {
+  assert.equal(keepPage(PAGES, '신메뉴')?.name, '커피');
+});
+
+test('T44 다음 페이지를 고른다', () => {
+  assert.equal(nextPage(PAGES, '커피')?.name, '디저트');
+});
+
+test('T45 마지막 페이지 다음에는 첫 페이지를 고른다', () => {
+  assert.equal(nextPage(PAGES, '음료')?.name, '커피');
+});
+
+test('T46 자동전환초가 0이면 전환 간격이 없다', () => {
+  assert.equal(rotationInterval(0), null);
+});
+
+test('T47 자동전환초가 양수이면 밀리초 간격으로 바꾼다', () => {
+  assert.equal(rotationInterval(5), 5000);
 });

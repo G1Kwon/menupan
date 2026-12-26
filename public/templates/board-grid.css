@@ -26,6 +26,8 @@ body {
   flex: none;
   width: calc(var(--canvas-width) * var(--scale));
   height: calc(var(--canvas-height) * var(--scale));
+  border-radius: 2px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
   overflow: hidden;
 }
 
@@ -104,6 +106,11 @@ body {
   justify-content: center;
   border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
   border-radius: 2px;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--text) 4.5%, transparent) 0 calc(var(--u) * 0.018),
+    transparent calc(var(--u) * 0.018) calc(var(--u) * 0.036)
+  );
   font-family: 'SFMono-Regular', Consolas, monospace;
   font-size: calc(var(--description-size) * 0.92);
   letter-spacing: 1px;
@@ -153,7 +160,7 @@ body {
 
 .item-badge {
   padding: calc(var(--u) * 0.003) calc(var(--u) * 0.012);
-  border-radius: 8px;
+  border-radius: 999px;
   font-size: calc(var(--description-size) * 0.82);
   font-weight: 700;
   white-space: nowrap;

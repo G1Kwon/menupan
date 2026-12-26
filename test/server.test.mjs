@@ -1,39 +1,7 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import * as XLSX from 'xlsx';
-import { startServer } from '../server.mjs';
-import { MENU_HEADER, createWorkbook } from '../test-support/workbook.mjs';
-
-async function createTempDir(t) {
-  const dir = await mkdtemp(join(tmpdir(), 'menupan-'));
-  t.after(() => rm(dir, { recursive: true, force: true }));
-  return dir;
-}
-
-async function createMenuFile(t) {
-  const workbook = createWorkbook({
-    커피: [
-      MENU_HEADER,
-      ['아메리카노', 4500, '깔끔한 산미', '', '에스프레소'],
-    ],
-  });
-
-  const path = join(await createTempDir(t), 'menu.xlsx');
-  await writeFile(path, XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }));
-  return path;
-}
-
-async function startTestServer(t, dataPath) {
-  const server = await startServer({ dataPath, port: 0 });
-  t.after(() => {
-    server.close();
-    server.closeAllConnections();
-  });
-  return `http://localhost:${server.address().port}`;
-}
+import { createMenuFile, createTempDir, startTestServer } from '../test-support/server.mjs';
 
 test('T21 GET /api/menu가 파싱한 메뉴를 JSON으로 반환한다', async (t) => {
   const url = await startTestServer(t, await createMenuFile(t));

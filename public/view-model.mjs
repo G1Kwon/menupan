@@ -29,3 +29,17 @@ export function themeImagePaths(theme, device) {
     frame: `assets/${theme}/frame-${device}.png`,
   };
 }
+
+export function keepPage(pages, currentName) {
+  return pages.find((page) => page.name === currentName) ?? pages[0];
+}
+
+export function nextPage(pages, currentName) {
+  const currentIndex = pages.findIndex((page) => page.name === currentName);
+  return pages[(currentIndex + 1) % pages.length];
+}
+
+export function rotationInterval(seconds) {
+  if (seconds === 0) return null;
+  return seconds * 1000;
+}

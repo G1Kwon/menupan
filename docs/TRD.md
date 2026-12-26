@@ -40,6 +40,7 @@ SSE는 "바뀌었다"는 신호만 보낸다. 메뉴 데이터의 출처는 `GET
 package.json
 server.mjs               # Express, 파일 감시, SSE. 부작용은 여기에 둔다
 src/parse-menu.mjs       # 워크북 → 메뉴 데이터. 순수 함수
+src/event-clients.mjs    # SSE 연결 목록과 갱신 알림
 data/menu.xlsx
 public/
   index.html
