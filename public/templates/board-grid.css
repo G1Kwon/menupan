@@ -1,4 +1,5 @@
-/* 치수는 디자인 시안과 같이 캔버스의 짧은 변(--u)에 대한 비율이다. --canvas-width, --canvas-height, --scale은 client.js가 정한다. */
+/* 글자와 간격은 --u, 테두리와 안쪽 여백은 캔버스의 짧은 변(--short-side)에 대한 비율이다. 시안에서는 둘이 같다.
+   --canvas-width, --canvas-height, --scale, --u는 client.js가 정한다. */
 * {
   box-sizing: border-box;
 }
@@ -32,7 +33,7 @@ body {
 }
 
 .board {
-  --u: min(var(--canvas-width), var(--canvas-height));
+  --short-side: min(var(--canvas-width), var(--canvas-height));
   --item-size: calc(var(--u) * 0.03);
   --description-size: calc(var(--u) * 0.0185);
   position: absolute;
@@ -58,10 +59,14 @@ body {
 
 .content {
   position: absolute;
-  inset: 0;
-  padding: calc(var(--u) * 0.085);
+  inset: calc(var(--short-side) * 0.085);
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+}
+
+.board-header {
+  flex: none;
 }
 
 .tagline {
@@ -97,6 +102,49 @@ body {
   color: var(--text);
 }
 
+/* 탭은 누르기 쉽게 높이를 키우되, 음수 여백으로 시안의 줄 높이를 유지한다. */
+.page-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.03);
+}
+
+.page-name {
+  flex: none;
+}
+
+.tabs {
+  display: flex;
+  min-width: 0;
+  margin: calc(var(--u) * -0.02) 0 calc(var(--u) * -0.02) auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs button {
+  flex: none;
+  height: calc(var(--u) * 0.07);
+  padding: 0 calc(var(--u) * 0.016);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: calc(var(--u) * 0.022);
+  white-space: nowrap;
+  color: var(--sub);
+  cursor: pointer;
+}
+
+.tabs button:last-child {
+  padding-right: 0;
+}
+
+.tabs button[aria-current='page'] {
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+
 .photo {
   flex: none;
   height: calc(var(--u) * 0.185);
@@ -118,6 +166,7 @@ body {
 }
 
 .items {
+  flex: none;
   list-style: none;
   margin: calc(var(--u) * 0.04) 0 0;
   padding: 0;
@@ -193,30 +242,49 @@ body {
   color: var(--sub);
 }
 
-.tabs {
-  flex: none;
-  display: flex;
-  justify-content: center;
-  overflow-x: auto;
-  background: #fff;
-  border-top: 1px solid #c4c4c4;
+/* 좁은 화면에서 긴 메뉴명이 가격을 밀어내지 않게 줄을 바꾼다. */
+.board[data-auto] .item-name {
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
-.tabs button {
-  min-height: 48px;
-  padding: 0 20px;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 16px;
-  white-space: nowrap;
-  color: #555;
-  cursor: pointer;
+/* 작은 휴대폰에서는 비어 있는 사진 슬롯보다 메뉴를 먼저 보여준다. */
+@media (max-height: 700px) {
+  .board[data-auto] .photo {
+    display: none;
+  }
 }
 
-.tabs button[aria-current='page'] {
-  font-weight: 700;
-  color: #111;
-  text-decoration: underline;
-  text-underline-offset: 6px;
+/* 낮은 가로 화면(가로로 든 휴대폰)은 매장 정보와 메뉴를 좌우로 나누고, 폭이 좁으므로 메뉴를 한 열로 둔다. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .board[data-auto] .content {
+    flex-direction: row;
+    gap: calc(var(--u) * 0.05);
+  }
+
+  .board[data-auto] .board-header {
+    max-width: 45%;
+  }
+
+  .board[data-auto] .page-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .board[data-auto] .tabs {
+    max-width: 100%;
+    margin: 0;
+  }
+
+  .board[data-auto] .tabs button:first-child {
+    padding-left: 0;
+  }
+
+  .board[data-auto] .items {
+    flex: 1;
+    grid-template-columns: 1fr;
+    margin-top: 0;
+    align-content: start;
+  }
 }

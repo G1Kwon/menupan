@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  fitScale, formatPrice, keepPage, nextPage, rotationInterval, selectDevice, themeImagePaths,
+  canvasSize, fitScale, fitUnit, formatPrice, keepPage, nextPage, rotationInterval, selectDevice, themeImagePaths,
+  unitRange,
 } from '../public/view-model.mjs';
 
 const PAGES = [{ name: '커피' }, { name: '디저트' }, { name: '음료' }];
@@ -63,4 +64,39 @@ test('T46 자동전환초가 0이면 전환 간격이 없다', () => {
 
 test('T47 자동전환초가 양수이면 밀리초 간격으로 바꾼다', () => {
   assert.equal(rotationInterval(5), 5000);
+});
+
+test('T52 auto이면 캔버스는 화면에 맞는 디바이스의 기준 해상도다', () => {
+  assert.deepEqual(canvasSize('auto', { width: 1080, height: 1920 }), { width: 1080, height: 1920 });
+  assert.deepEqual(canvasSize('auto', { width: 1024, height: 768 }), { width: 1920, height: 1440 });
+  assert.deepEqual(canvasSize('auto', { width: 768, height: 1024 }), { width: 1440, height: 1920 });
+  assert.deepEqual(canvasSize('auto', { width: 390, height: 844 }), { width: 1080, height: 2160 });
+});
+
+test('T53 디바이스가 지정되어 있으면 캔버스는 그 디바이스의 기준 해상도다', () => {
+  assert.deepEqual(canvasSize('tablet-port', { width: 390, height: 795 }), { width: 1440, height: 1920 });
+});
+
+test('T54 auto이면 축소된 화면에서도 글자 단위를 읽을 수 있는 크기로 유지한다', () => {
+  assert.deepEqual(unitRange('auto', { width: 1080, height: 2160 }, 0.25), { min: 2400, max: 2600 });
+});
+
+test('T55 auto이면 큰 화면의 글자 단위는 짧은 변을 따르고 60%까지 줄일 수 있다', () => {
+  assert.deepEqual(unitRange('auto', { width: 1080, height: 1920 }, 1), { min: 648, max: 1080 });
+});
+
+test('T56 디바이스가 지정되어 있으면 글자 단위는 배율과 관계없이 짧은 변이고 60%까지 줄일 수 있다', () => {
+  assert.deepEqual(unitRange('tablet-port', { width: 1440, height: 1920 }, 0.25), { min: 864, max: 1440 });
+});
+
+test('T57 메뉴가 넘치지 않으면 가장 큰 글자 단위를 쓴다', () => {
+  assert.equal(fitUnit({ min: 600, max: 1000 }, () => true), 1000);
+});
+
+test('T58 메뉴가 넘치면 넘치지 않는 가장 큰 글자 단위를 쓴다', () => {
+  assert.equal(fitUnit({ min: 600, max: 1000 }, (unit) => unit <= 730), 730);
+});
+
+test('T59 가장 작은 글자 단위로도 넘치면 가장 작은 값을 쓴다', () => {
+  assert.equal(fitUnit({ min: 600, max: 1000 }, () => false), 600);
 });

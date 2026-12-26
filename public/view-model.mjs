@@ -23,6 +23,35 @@ export function fitScale(canvas, screen) {
   return Math.min(screen.width / canvas.width, screen.height / canvas.height);
 }
 
+export function canvasSize(device, screen) {
+  return CANVAS_SIZES[selectDevice(device, screen)];
+}
+
+// 화면에서 읽을 수 있는 글자 단위(px). 설명 글자가 약 11px, 12px이 된다.
+const READABLE_UNIT = { min: 600, max: 650 };
+
+export function unitRange(device, canvas, scale) {
+  const shortSide = Math.min(canvas.width, canvas.height);
+  const range = { min: shortSide * 0.6, max: shortSide };
+  if (device !== 'auto') return range;
+  return {
+    min: Math.max(range.min, READABLE_UNIT.min / scale),
+    max: Math.max(range.max, READABLE_UNIT.max / scale),
+  };
+}
+
+export function fitUnit({ min, max }, fits) {
+  if (fits(max)) return max;
+  let low = Math.ceil(min);
+  let high = Math.floor(max);
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (fits(middle)) low = middle;
+    else high = middle - 1;
+  }
+  return low;
+}
+
 export function themeImagePaths(theme, device) {
   return {
     background: `assets/${theme}/bg-${device}.png`,

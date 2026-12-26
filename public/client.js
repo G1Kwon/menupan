@@ -1,5 +1,6 @@
 import {
-  CANVAS_SIZES, fitScale, formatPrice, keepPage, nextPage, rotationInterval, selectDevice, themeImagePaths,
+  canvasSize, fitScale, fitUnit, formatPrice, keepPage, nextPage, rotationInterval, selectDevice, themeImagePaths,
+  unitRange,
 } from './view-model.mjs';
 
 const byId = (id) => document.getElementById(id);
@@ -14,9 +15,13 @@ let appliedRequest = 0;
 const events = new EventSource('api/events');
 events.addEventListener('open', refresh);
 events.addEventListener('menu-updated', refresh);
-window.addEventListener('resize', () => {
+// 화면 크기나 글꼴이 바뀌면 메뉴가 차지하는 크기도 달라진다.
+new ResizeObserver(updateLayout).observe(byId('stage'));
+document.fonts.addEventListener('loadingdone', updateLayout);
+
+function updateLayout() {
   if (menu) renderLayout();
-});
+}
 
 async function refresh() {
   const request = ++latestRequest;
@@ -53,6 +58,7 @@ function render() {
   renderTabs();
   renderPage();
   renderLayout();
+  byId('content').scrollTop = 0;
 }
 
 function renderSettings() {
@@ -84,6 +90,7 @@ function showPage(page) {
   currentPage = page;
   markCurrentTab();
   renderPage();
+  renderLayout();
 }
 
 function renderPage() {
@@ -114,17 +121,25 @@ function createElement(tag, className, text = '') {
 
 function renderLayout() {
   const { theme, device: configuredDevice } = menu.settings;
-  const device = selectDevice(configuredDevice, { width: window.innerWidth, height: window.innerHeight });
-  const canvas = CANVAS_SIZES[device];
   const stage = byId('stage');
-  const scale = fitScale(canvas, { width: stage.clientWidth, height: stage.clientHeight });
+  const screen = { width: stage.clientWidth, height: stage.clientHeight };
+  const device = selectDevice(configuredDevice, screen);
+  const canvas = canvasSize(configuredDevice, screen);
+  const scale = fitScale(canvas, screen);
 
   stage.style.setProperty('--canvas-width', `${canvas.width}px`);
   stage.style.setProperty('--canvas-height', `${canvas.height}px`);
   stage.style.setProperty('--scale', scale);
   byId('board').dataset.device = device;
-
+  byId('board').toggleAttribute('data-auto', configuredDevice === 'auto');
   renderThemeImages(theme, device);
+
+  const content = byId('content');
+  const setUnit = (unit) => stage.style.setProperty('--u', `${unit}px`);
+  setUnit(fitUnit(unitRange(configuredDevice, canvas, scale), (unit) => {
+    setUnit(unit);
+    return content.scrollHeight <= content.clientHeight;
+  }));
 }
 
 function renderThemeImages(theme, device) {

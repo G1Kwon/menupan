@@ -17,11 +17,16 @@
     <div class="board-clip">
       <div class="board" id="board">
         <img class="layer" id="background" alt="">
-        <div class="content">
-          <div class="tagline" id="tagline"></div>
-          <h1 class="store-name" id="store-name"></h1>
-          <div class="rule"></div>
-          <h2 class="page-name" id="page-name"></h2>
+        <div class="content" id="content">
+          <header class="board-header">
+            <div class="tagline" id="tagline"></div>
+            <h1 class="store-name" id="store-name"></h1>
+            <div class="rule"></div>
+            <div class="page-row">
+              <h2 class="page-name" id="page-name"></h2>
+              <nav class="tabs" id="tabs" aria-label="메뉴 페이지"></nav>
+            </div>
+          </header>
           <div class="photo">[ 사진 슬롯 ]</div>
           <ul class="items" id="items"></ul>
         </div>
@@ -29,6 +34,5 @@
       </div>
     </div>
   </main>
-  <nav class="tabs" id="tabs" aria-label="메뉴 페이지"></nav>
 </body>
 </html>
