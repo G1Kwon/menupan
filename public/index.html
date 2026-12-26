@@ -17,18 +17,25 @@
     <div class="board-clip">
       <div class="board" id="board">
         <img class="layer" id="background" alt="">
-        <div class="content" id="content">
-          <header class="board-header">
-            <div class="tagline" id="tagline"></div>
-            <h1 class="store-name" id="store-name"></h1>
-            <div class="rule"></div>
-            <div class="page-row">
-              <h2 class="page-name" id="page-name"></h2>
-              <nav class="tabs" id="tabs" aria-label="메뉴 페이지"></nav>
-            </div>
-          </header>
-          <div class="photo">[ 사진 슬롯 ]</div>
-          <ul class="items" id="items"></ul>
+        <div class="layout">
+          <div class="content" id="content">
+            <header class="board-header">
+              <div class="tagline" id="tagline"></div>
+              <h1 class="store-name" id="store-name"></h1>
+              <div class="rule"></div>
+              <div class="page-row">
+                <h2 class="page-name" id="page-name"></h2>
+                <nav class="tabs" id="tabs" aria-label="메뉴 페이지"></nav>
+              </div>
+            </header>
+            <div class="photo">[ 사진 슬롯 ]</div>
+            <ul class="items" id="items"></ul>
+          </div>
+          <nav class="pager" id="pager" aria-label="이전, 다음 메뉴 페이지" hidden>
+            <button type="button" id="previous-page"></button>
+            <span id="page-position"></span>
+            <button type="button" id="next-page"></button>
+          </nav>
         </div>
         <img class="layer frame" id="frame" alt="">
       </div>

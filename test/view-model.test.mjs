@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  canvasSize, fitScale, fitUnit, formatPrice, keepPage, nextPage, rotationInterval, selectDevice, themeImagePaths,
-  unitRange,
+  canvasSize, fitLayout, fitScale, fitUnit, formatPrice, keepPage, layoutCandidates, nextPage, previousPage,
+  rotationInterval, selectDevice, swipeTarget, themeImagePaths, unitRange,
 } from '../public/view-model.mjs';
 
 const PAGES = [{ name: '커피' }, { name: '디저트' }, { name: '음료' }];
@@ -99,4 +99,56 @@ test('T58 메뉴가 넘치면 넘치지 않는 가장 큰 글자 단위를 쓴�
 
 test('T59 가장 작은 글자 단위로도 넘치면 가장 작은 값을 쓴다', () => {
   assert.equal(fitUnit({ min: 600, max: 1000 }, () => false), 600);
+});
+
+const STANDARD = { denseColumns: 0, range: { min: 600, max: 1000 } };
+const DENSE = { denseColumns: 2, range: { min: 600, max: 800 } };
+
+test('T81 글자를 줄여서 들어가면 기본 배치를 유지한다', () => {
+  const fits = ({ denseColumns }, unit) => denseColumns > 0 || unit <= 700;
+
+  assert.deepEqual(fitLayout([STANDARD, DENSE], fits), { denseColumns: 0, unit: 700 });
+});
+
+test('T82 기본 배치에서 가장 작은 글자로도 넘치면 촘촘한 배치를 쓴다', () => {
+  const fits = ({ denseColumns }, unit) => denseColumns > 0 && unit <= 750;
+
+  assert.deepEqual(fitLayout([STANDARD, DENSE], fits), { denseColumns: 2, unit: 750 });
+});
+
+test('T83 어느 배치로도 넘치면 마지막 배치의 가장 작은 글자를 쓴다', () => {
+  assert.deepEqual(fitLayout([STANDARD, DENSE], () => false), { denseColumns: 2, unit: 600 });
+});
+
+test('T84 촘촘한 배치는 세로 캔버스에서 2열, 가로 캔버스에서 3열이다', () => {
+  const columns = (device, canvas) => layoutCandidates(device, canvas, 1).map(({ denseColumns }) => denseColumns);
+
+  assert.deepEqual(columns('tablet-port', { width: 1440, height: 1920 }), [0, 2]);
+  assert.deepEqual(columns('tablet-land', { width: 1920, height: 1440 }), [0, 3]);
+});
+
+test('T85 촘촘한 배치의 글자는 열 너비의 두 배를 넘지 않는다', () => {
+  const [, dense] = layoutCandidates('tablet-port', { width: 1440, height: 1920 }, 1);
+
+  assert.equal(dense.range.min, 864);
+  assert.equal(Math.round(dense.range.max), 1195);
+});
+
+test('T86 휴대폰처럼 열이 너무 좁아지는 화면에서는 촘촘한 배치를 쓰지 않는다', () => {
+  assert.equal(layoutCandidates('auto', { width: 1080, height: 2160 }, 0.36).length, 1);
+});
+
+test('T88 이전 페이지를 고르고 첫 페이지 이전에는 마지막 페이지를 고른다', () => {
+  assert.equal(previousPage(PAGES, '디저트')?.name, '커피');
+  assert.equal(previousPage(PAGES, '커피')?.name, '음료');
+});
+
+test('T89 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전 페이지다', () => {
+  assert.equal(swipeTarget(PAGES, '커피', { x: -80, y: 10 })?.name, '디저트');
+  assert.equal(swipeTarget(PAGES, '커피', { x: 80, y: 10 })?.name, '음료');
+});
+
+test('T90 짧게 밀거나 세로로 밀면 페이지를 바꾸지 않는다', () => {
+  assert.equal(swipeTarget(PAGES, '커피', { x: -20, y: 0 }), null);
+  assert.equal(swipeTarget(PAGES, '커피', { x: -80, y: 120 }), null);
 });

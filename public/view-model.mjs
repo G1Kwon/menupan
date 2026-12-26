@@ -52,6 +52,32 @@ export function fitUnit({ min, max }, fits) {
   return low;
 }
 
+// 사진 슬롯을 숨기고 열을 하나 늘린 배치. 열 너비가 글자 단위의 절반보다 좁으면 메뉴명을 읽기 어렵다.
+const MIN_COLUMN_UNITS = 0.5;
+// board-grid.css의 .layout 안쪽 여백과 같은 값이다.
+const CONTENT_INSET = 0.085;
+
+export function layoutCandidates(device, canvas, scale) {
+  const range = unitRange(device, canvas, scale);
+  const denseColumns = canvas.width > canvas.height ? 3 : 2;
+  const contentWidth = canvas.width - 2 * CONTENT_INSET * Math.min(canvas.width, canvas.height);
+  const denseMax = Math.min(range.max, contentWidth / denseColumns / MIN_COLUMN_UNITS);
+
+  const standard = { denseColumns: 0, range };
+  if (denseMax < range.min) return [standard];
+  return [standard, { denseColumns, range: { min: range.min, max: denseMax } }];
+}
+
+export function fitLayout(candidates, fits) {
+  let layout;
+  for (const { denseColumns, range } of candidates) {
+    const fitsUnit = (unit) => fits({ denseColumns }, unit);
+    layout = { denseColumns, unit: fitUnit(range, fitsUnit) };
+    if (fitsUnit(layout.unit)) break;
+  }
+  return layout;
+}
+
 export function themeImagePaths(theme, device) {
   return {
     background: `assets/${theme}/bg-${device}.png`,
@@ -66,6 +92,18 @@ export function keepPage(pages, currentName) {
 export function nextPage(pages, currentName) {
   const currentIndex = pages.findIndex((page) => page.name === currentName);
   return pages[(currentIndex + 1) % pages.length];
+}
+
+export function previousPage(pages, currentName) {
+  const currentIndex = pages.findIndex((page) => page.name === currentName);
+  return pages.at(currentIndex - 1);
+}
+
+const MIN_SWIPE_DISTANCE = 50;
+
+export function swipeTarget(pages, currentName, { x, y }) {
+  if (Math.abs(x) < MIN_SWIPE_DISTANCE || Math.abs(x) <= Math.abs(y)) return null;
+  return x < 0 ? nextPage(pages, currentName) : previousPage(pages, currentName);
 }
 
 export function rotationInterval(seconds) {

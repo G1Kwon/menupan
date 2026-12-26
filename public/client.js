@@ -1,6 +1,6 @@
 import {
-  canvasSize, fitScale, fitUnit, formatPrice, keepPage, nextPage, rotationInterval, selectDevice, themeImagePaths,
-  unitRange,
+  canvasSize, fitLayout, fitScale, formatPrice, keepPage, layoutCandidates, nextPage, previousPage,
+  rotationInterval, selectDevice, swipeTarget, themeImagePaths,
 } from './view-model.mjs';
 
 const byId = (id) => document.getElementById(id);
@@ -9,6 +9,7 @@ let menu = null;
 let previewSettings = null;
 let currentPage;
 let rotationTimer;
+let swipeStart = null;
 let latestRequest = 0;
 let appliedRequest = 0;
 
@@ -27,6 +28,27 @@ window.addEventListener('message', (event) => {
   if (!menu) return;
   render();
   restartRotation();
+});
+
+byId('previous-page').addEventListener('click', () => movePage(previousPage));
+byId('next-page').addEventListener('click', () => movePage(nextPage));
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowLeft') movePage(previousPage);
+  if (event.key === 'ArrowRight') movePage(nextPage);
+});
+
+byId('stage').addEventListener('pointerdown', (event) => {
+  // 마우스로 끄는 동작은 글자 선택에 쓴다.
+  swipeStart = event.isPrimary && event.pointerType !== 'mouse' ? { x: event.clientX, y: event.clientY } : null;
+});
+byId('stage').addEventListener('pointercancel', () => {
+  swipeStart = null;
+});
+byId('stage').addEventListener('pointerup', (event) => {
+  if (!swipeStart) return;
+  const distance = { x: event.clientX - swipeStart.x, y: event.clientY - swipeStart.y };
+  swipeStart = null;
+  movePage((pages, currentName) => swipeTarget(pages, currentName, distance));
 });
 
 function currentSettings() {
@@ -87,7 +109,7 @@ function renderTabs() {
   byId('tabs').replaceChildren(...menu.pages.map((page) => {
     const tab = createElement('button', '', page.name);
     tab.type = 'button';
-    tab.addEventListener('click', () => showPage(page));
+    tab.addEventListener('click', () => selectPage(page));
     return tab;
   }));
   markCurrentTab();
@@ -100,16 +122,43 @@ function markCurrentTab() {
   }
 }
 
+function movePage(choosePage) {
+  if (!menu || menu.pages.length < 2) return;
+  const page = choosePage(menu.pages, currentPage.name);
+  if (page) selectPage(page);
+}
+
+// 직접 고른 페이지가 곧바로 넘어가지 않게 자동 전환 시간을 처음부터 다시 센다.
+function selectPage(page) {
+  showPage(page);
+  restartRotation();
+}
+
 function showPage(page) {
   currentPage = page;
   markCurrentTab();
   renderPage();
   renderLayout();
+  byId('content').scrollTop = 0;
 }
 
 function renderPage() {
   byId('page-name').textContent = currentPage?.name ?? '';
   byId('items').replaceChildren(...(currentPage?.items ?? []).map(createItem));
+  renderPager();
+}
+
+function renderPager() {
+  const { pages } = menu;
+  byId('pager').hidden = pages.length < 2;
+  if (pages.length < 2) return;
+  const previous = previousPage(pages, currentPage.name).name;
+  const next = nextPage(pages, currentPage.name).name;
+  byId('previous-page').textContent = `‹ ${previous}`;
+  byId('previous-page').setAttribute('aria-label', `이전 페이지 ${previous}`);
+  byId('next-page').textContent = `${next} ›`;
+  byId('next-page').setAttribute('aria-label', `다음 페이지 ${next}`);
+  byId('page-position').textContent = `${pages.indexOf(currentPage) + 1} / ${pages.length}`;
 }
 
 function createItem(item) {
@@ -149,11 +198,16 @@ function renderLayout() {
   renderThemeImages(theme, device);
 
   const content = byId('content');
-  const setUnit = (unit) => stage.style.setProperty('--u', `${unit}px`);
-  setUnit(fitUnit(unitRange(configuredDevice, canvas, scale), (unit) => {
-    setUnit(unit);
+  const applyLayout = ({ denseColumns }, unit) => {
+    byId('board').toggleAttribute('data-dense', denseColumns > 0);
+    stage.style.setProperty('--dense-columns', denseColumns);
+    stage.style.setProperty('--u', `${unit}px`);
+  };
+  const layout = fitLayout(layoutCandidates(configuredDevice, canvas, scale), (candidate, unit) => {
+    applyLayout(candidate, unit);
     return content.scrollHeight <= content.clientHeight;
-  }));
+  });
+  applyLayout(layout, layout.unit);
 }
 
 function renderThemeImages(theme, device) {
