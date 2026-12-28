@@ -5,7 +5,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "/Users/g1kwon/IdeaProjects/ui-component/extract-my-prompts.sh",
+                        "command": "/Users/g1kwon/IdeaProjects/menupan/extract-my-prompts.sh",
                         "statusMessage": "Prompt.md. 기록 갱신 중..",
                         "timeout": 30
                     }
